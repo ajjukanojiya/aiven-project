@@ -1,33 +1,36 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { loginSuccess } from "../../redux/features/authSlice";
 import "../../../public/css/style.css"
+
 const Login = () => {
   const [username, setUsername] = useState("");
-const [password, setPassword] = useState("");
-const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-const navigate = useNavigate();
-const handleLogin = (e) => {
-  e.preventDefault();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const handleLogin = (e) => {
+    e.preventDefault();
 
-  // ✅ Teacher login
-  if (username === "teacher" && password === "Admin@123") {
-    setError("");
-    navigate("/teacheradmin");
-  }
+    const validUsers = {
+      stem: "stem",
+      dps: "dps",
+      teacher: "teacher",
+      student: "student",
+    };
 
-  // ✅ Student login
-  else if (username === "student" && password === "Password@123") {
-    setError("");
-    navigate("/studentadmin");
-  }
-
-  // ❌ Invalid login
-  else {
-    setError("Invalid username or password");
-  }
-};
+    if (validUsers[username] && validUsers[username] === password) {
+      setError("");
+      dispatch(loginSuccess({ role: username, user: { username } }));
+      
+      // Route user based on their role
+      navigate(`/${username}`); 
+    } else {
+      setError("Invalid username or password");
+    }
+  };
 
   return (
     <>

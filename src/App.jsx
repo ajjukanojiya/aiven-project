@@ -2,17 +2,22 @@ import React, { Suspense, lazy } from "react";
 import { Route, Routes, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ScrollToTop from "react-scroll-to-top";
-import Spinner from "./Frontend/Container/Spinner.jsx";
+import Spinner from "./components/common/Spinner.jsx";
 
-const Layout = lazy(() => import("./Frontend/Layout.jsx"));
-const Login = lazy(() => import("./Frontend/Container/Login.jsx"));
-const DashboardLayout = lazy(() => import("./Frontend/Layouts/DashboardLayout.jsx"));
+import Home from "./pages/main/Home.jsx";
+import AboutUs from "./pages/main/AboutUs.jsx";
+import CoursePrograme from "./pages/main/CoursePrograme.jsx";
+import Contact from "./pages/main/Contact.jsx";
+
+const Layout = lazy(() => import("./components/layout/Layout.jsx"));
+const Login = lazy(() => import("./pages/auth/Login.jsx"));
+const DashboardLayout = lazy(() => import("./components/layout/DashboardLayout.jsx"));
 
 // Role Dashboards
-const StemDashboard = lazy(() => import("./Frontend/Dashboards/StemDashboard.jsx"));
-const DpsDashboard = lazy(() => import("./Frontend/Dashboards/DpsDashboard.jsx"));
-const TeacherDashboard = lazy(() => import("./Frontend/Dashboards/TeacherDashboard.jsx"));
-const StudentDashboard = lazy(() => import("./Frontend/Dashboards/StudentDashboard.jsx"));
+const StemDashboard = lazy(() => import("./pages/dashboards/StemDashboard.jsx"));
+const DpsDashboard = lazy(() => import("./pages/dashboards/DpsDashboard.jsx"));
+const TeacherDashboard = lazy(() => import("./pages/teacheradmin/TeacherAdmin.jsx"));
+const StudentDashboard = lazy(() => import("./pages/studentadmin/AdminLayout.jsx"));
 
 // Role configs
 const ROLE_MENUS = {
@@ -39,12 +44,14 @@ const ROLE_MENUS = {
 
 const ProtectedRoute = ({ allowedRoles, children }) => {
   const { isAuthenticated, role } = useSelector((state) => state.auth);
-  
+
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (allowedRoles && !allowedRoles.includes(role)) return <Navigate to={`/${role}`} replace />;
-  
+
   return children;
 };
+
+
 
 const App = () => {
   const { fontSize } = useSelector((state) => state.ui);
@@ -54,9 +61,17 @@ const App = () => {
       <ScrollToTop smooth viewBox="0 0 24 24" svgPath="M7.41 15.41L12 10.83L16.59 15.41L18 14L12 8L6 14L7.41 15.41Z" />
       <Suspense fallback={<Spinner />}>
         <Routes>
-          <Route path="/" element={<Layout />} />
           <Route path="/login" element={<Login />} />
-          
+
+          {/* Main Layout Routes with Outlet */}
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="home" element={<Home />} />
+            <Route path="aboutus" element={<AboutUs />} />
+            <Route path="courses" element={<CoursePrograme />} />
+            <Route path="contact" element={<Contact />} />
+          </Route>
+
           {/* Stem Routes */}
           <Route path="/stem" element={
             <ProtectedRoute allowedRoles={["stem"]}>
@@ -79,26 +94,18 @@ const App = () => {
           </Route>
 
           {/* Teacher Routes */}
-          <Route path="/teacher" element={
+          <Route path="/teacher/*" element={
             <ProtectedRoute allowedRoles={["teacher"]}>
-              <DashboardLayout menuConfig={ROLE_MENUS.teacher} />
+              <TeacherDashboard />
             </ProtectedRoute>
-          }>
-            <Route index element={<TeacherDashboard />} />
-            <Route path="students" element={<div>Students List</div>} />
-            <Route path="classes" element={<div>Classes</div>} />
-          </Route>
+          } />
 
           {/* Student Routes */}
-          <Route path="/student" element={
+          <Route path="/student/*" element={
             <ProtectedRoute allowedRoles={["student"]}>
-              <DashboardLayout menuConfig={ROLE_MENUS.student} />
+              <StudentDashboard />
             </ProtectedRoute>
-          }>
-            <Route index element={<StudentDashboard />} />
-            <Route path="courses" element={<div>My Courses</div>} />
-            <Route path="exams" element={<div>My Exams</div>} />
-          </Route>
+          } />
 
         </Routes>
       </Suspense>

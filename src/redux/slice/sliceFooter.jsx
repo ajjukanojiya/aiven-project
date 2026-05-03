@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-import { axiosBaseURL } from "../../apis/aclApi";
+import { axiosBaseURL } from "../../services/aclApi";
 
 const initialState = {
   loading: false,

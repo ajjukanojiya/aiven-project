@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { axiosBaseURL } from "../../apis/aclApi";
+import { axiosBaseURL } from "../../services/aclApi";
 
 const initialState = {
   fontSize: 16,
